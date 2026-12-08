@@ -54,8 +54,10 @@ and listen for `pageerror`. Run the build without piping its exit code away; an 
 
 ## Schedule and pages
 
-- Scheduled runs: Tuesday 4am and Thursday noon Pacific. Both UTC times are listed and a `gate` job lets the one matching
-  PDT/PST through. Pushes and manual runs always build.
+- Scheduled runs: Tuesday 4am and Thursday noon Pacific (both UTC times listed; a `gate` job lets the right one through),
+  plus two backup triggers each (Tue ~7am/10am, Thu ~3pm/6pm PT) because GitHub drops or delays schedules by hours.
+  Scheduled and manual builds write `refresh.txt` (unix time) to the site; every scheduled trigger skips if the site
+  was refreshed since its slot began, so late or doubled triggers do nothing. Pushes carry the live stamp forward.
 - Current season at `/`, week pages at `/weeks/N.html` (full "This week" hub for the current season only), finished
   seasons at `/<season>/`, all-time at `/alltime/`. Seasons come from Sleeper's `previous_league_id` chain (2023 on).
 - Main page groups: This week, Scoring, Roster, Draft. All-time groups: Standings, Rivalries, Records, Roster moves.
