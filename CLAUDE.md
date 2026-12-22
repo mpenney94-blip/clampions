@@ -12,6 +12,8 @@ https://mpenney94-blip.github.io/clampions/
 - `dashboard/nemesis.py`: Nemeses (the NFL players who scored the most against each team from opponents' lineups), season
   and all-time (from `nemeses` in each summary.json). The same file is in the Clampions and BBLOT repos.
   Recaps get `nemesis_watch`: players who hit a team that week and rank in its all-time top 3 nemeses.
+- `dashboard/swings.py`: Blown leads and comebacks (best win probability in losses, worst in wins), season and all-time (from
+  `swings` in each summary.json). Same file in both repos. Needs win probability, so `--no-winprob` builds leave it out.
 - `dashboard/commentary.py`: fact sheets and the Claude-written columns (recap, preview, rivalry), with a built-in fallback writer.
 - `dashboard/league_notes.md`: league lore fed to the column writer (duck hunt and past punishments, pronouns: she/her for the
   ValueVolplane manager and he for everyone else, puns, dated real-life news). `commentary.SHE` holds the she/her owner ids.
