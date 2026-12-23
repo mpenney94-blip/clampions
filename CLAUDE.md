@@ -15,6 +15,11 @@ https://mpenney94-blip.github.io/clampions/
 - `dashboard/swings.py`: Blown leads and comebacks (best win probability in losses, worst in wins), season and all-time (from
   `swings` in each summary.json). Same file in both repos. Needs win probability, so `--no-winprob` builds leave it out.
   Recaps get `blown_leads_and_comebacks`: that week's games, both teams' season and all-time counts, and all-time rank.
+- `dashboard/playoffs.py`: playoff weeks for the weekly sections and columns only (same file in both repos). `view(lg)` is the league with its
+  scored playoff weeks added, holding only teams that had a game; `games()` names each game and its stakes. The bottom
+  bracket's direction comes from Sleeper's `playoff_type` (0 = toilet bowl, losers advance; checked on 8 seasons). Season
+  stats stay regular season. A preview is never written after its week is played. Columns carry `season` so next year's
+  week N doesn't reuse this year's cached column.
 - `dashboard/commentary.py`: fact sheets and the Claude-written columns (recap, preview, rivalry), with a built-in fallback writer.
 - `dashboard/league_notes.md`: league lore fed to the column writer (duck hunt and past punishments, pronouns: she/her for the
   ValueVolplane manager and he for everyone else, puns, dated real-life news). `commentary.SHE` holds the she/her owner ids.

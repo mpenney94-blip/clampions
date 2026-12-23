@@ -43,17 +43,7 @@ class League:
         self.played = collections.defaultdict(set)  # week -> players who were active for a game
         self.raw = {}  # week -> player_id -> Sleeper's raw stat line (players who played)
         for w in self.weeks:
-            rows = winprob._fetch(f"https://api.sleeper.app/stats/nfl/{self.season}/{w}?season_type=regular"
-                                  + "".join(f"&position[]={p}" for p in POSITIONS))
-            for r in rows:
-                s = r.get("stats") or {}
-                if s.get("gp") or r["player_id"].isalpha():  # gms_active is set for injured players who sat
-                    self.raw.setdefault(w, {})[r["player_id"]] = s
-                    self.pts[r["player_id"]][w] = round(winprob.score_stats(s, self.scoring), 2)
-                    self.played[w].add(r["player_id"])
-            for m in self.matchups[w]:  # Sleeper's own numbers win where we have them
-                for pid, v in (m.get("players_points") or {}).items():
-                    self.pts[pid][w] = v
+            self.load_points(w)
         self.transactions = []
         for w in self.weeks + [self.weeks[-1] + 1] if self.weeks else []:
             self.transactions += [dict(t, leg=w) for t in c.transactions(league_id, w)]  # includes failed waiver claims
@@ -77,6 +67,20 @@ class League:
         self.bye = {w: all_teams - {t for g in sched if g["week"] == w for t in (g["home"], g["away"])} for w in {g["week"] for g in sched}}
 
     # ---- helpers
+    def load_points(self, w):
+        """Every player's league-scored points for week w, whose matchups must be loaded."""
+        rows = winprob._fetch(f"https://api.sleeper.app/stats/nfl/{self.season}/{w}?season_type=regular"
+                              + "".join(f"&position[]={p}" for p in POSITIONS))
+        for r in rows:
+            s = r.get("stats") or {}
+            if s.get("gp") or r["player_id"].isalpha():  # gms_active is set for injured players who sat
+                self.raw.setdefault(w, {})[r["player_id"]] = s
+                self.pts[r["player_id"]][w] = round(winprob.score_stats(s, self.scoring), 2)
+                self.played[w].add(r["player_id"])
+        for m in self.matchups[w]:  # Sleeper's own numbers win where we have them
+            for pid, v in (m.get("players_points") or {}).items():
+                self.pts[pid][w] = v
+
     def name_of(self, pid):
         if pid.isalpha():
             return f"{pid} D/ST"
