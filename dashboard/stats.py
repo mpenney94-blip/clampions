@@ -179,13 +179,19 @@ def _optimal(lg, pp):
     return tot, used
 
 
+def _best_lineup(lg, m):
+    """_optimal for a team's week, carrying any commissioner score adjustment so it isn't counted as points left on the bench."""
+    opt, used = _optimal(lg, m.get("players_points") or {})
+    return opt + m.get("adjustment", 0.0), used
+
+
 def bench(lg):
     out = {r: {"team": n, "lost": 0.0, "flips": [], "worst": None, "perfect": []} for r, n in lg.team.items()}
     for w in lg.weeks:
         sc, opp = lg.scores(w), lg.opponent(w)
         for m in lg.matchups[w]:
             r = m["roster_id"]
-            opt, used = _optimal(lg, m.get("players_points") or {})
+            opt, used = _best_lineup(lg, m)
             out[r]["lost"] += opt - sc[r]
             if perfect_lineup(lg, m):
                 out[r]["perfect"].append(w)
@@ -605,7 +611,7 @@ def week_totals(lg, r):
     out = {}
     for w in lg.weeks:
         m = next(m for m in lg.matchups[w] if m["roster_id"] == r)
-        out[w] = (m["points"] or 0.0, _optimal(lg, m.get("players_points") or {})[0])
+        out[w] = (m["points"] or 0.0, _best_lineup(lg, m)[0])
     return out
 
 
@@ -943,7 +949,7 @@ def big_days(lg, top=20):
                                   "pos": lg.pos_of(pid), "pts": round(v, 2), "score": round(me, 2),
                                   "opp": round(them, 2) if them is not None else None})
             pp = m.get("players_points") or {}
-            opt, used = _optimal(lg, pp)
+            opt, used = _best_lineup(lg, m)
             gap = opt - me
             if gap < 0.05:
                 continue

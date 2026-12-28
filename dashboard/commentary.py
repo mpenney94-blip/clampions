@@ -20,7 +20,7 @@ from dashboard import stats
 from dashboard import nemesis
 from dashboard import swings
 from dashboard import playoffs
-from dashboard.stats import _optimal
+from dashboard.stats import _best_lineup
 
 MODEL = "claude-opus-5-5"
 CACHE = os.environ.get("COMMENTARY_CACHE", os.path.join(".cache", "commentary"))  # Claude's columns, keyed by their facts
@@ -71,7 +71,7 @@ def week_facts(lg, w, wp=None, odds_now=None, odds_prev=None):
     def side(r):
         m = ms[r]
         st = [(p, v) for p, v in zip(m["starters"], m["starters_points"]) if p != "0"]
-        opt, used = _optimal(lg, m.get("players_points") or {})
+        opt, used = _best_lineup(lg, m)
         benched = sorted(((p, m["players_points"][p]) for p in used if p not in m["starters"]), key=lambda x: -x[1])
         flops = sorted(st, key=lambda x: x[1] - proj.get(x[0], 0))[:2]
         empty = [lg.name_of(p) for p in m["starters"] if p == "0"] + [lg.name_of(p) for p, _ in st if p not in lg.played[w]]
@@ -319,7 +319,7 @@ def season_habits(lg, through):
     for w in weeks:
         for m in lg.matchups[w]:
             a = acc[m["roster_id"]]
-            opt, _ = _optimal(lg, m.get("players_points") or {})
+            opt, _ = _best_lineup(lg, m)
             sc = m["points"] or 0.0
             a["bench"] += opt - sc
             a["pts"] += sc
@@ -567,10 +567,10 @@ def records_broken(lg, w):
                     out.append(f"{lg.name_of(p)}'s {v:.1f} for {lg.team[m['roster_id']]} is the #{rk} single-game score by a starter in league history")
     # bench disasters
     past_bench = [b["gap"] for x in _past(lg) for b in x.get("bench_weeks", [])]
-    past_bench += [_optimal(lg, m.get("players_points") or {})[0] - (m["points"] or 0) for x in lg.weeks if x < w for m in lg.matchups[x]]
+    past_bench += [_best_lineup(lg, m)[0] - (m["points"] or 0) for x in lg.weeks if x < w for m in lg.matchups[x]]
     if past_bench:
         for m in lg.matchups[w]:
-            opt, _ = _optimal(lg, m.get("players_points") or {})
+            opt, _ = _best_lineup(lg, m)
             gap = opt - (m["points"] or 0)
             rk = sum(1 for x in past_bench if x > gap) + 1
             if rk <= 15 and gap > 0:
