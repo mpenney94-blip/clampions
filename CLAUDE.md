@@ -86,6 +86,8 @@ and listen for `pageerror`. Run the build without piping its exit code away; an 
 
 ## Data quirks learned the hard way
 
+- Commissioner score changes sit in a matchup's `custom_points` (`points` keeps the raw score). `SleeperClient.matchups()` swaps in
+  the official score and leaves the difference in `adjustment`, which `stats._best_lineup` also applies.
 - Sleeper `gms_active` is set for injured players who sat; "played" means `gp` only.
 - Sleeper is missing `espn_id` for most players. Match ESPN athletes by name and team from the box score, then by the
   abbreviated name in the play text ("R.Rice", "Bi.Robinson") when a player isn't in the box score.

@@ -73,7 +73,15 @@ class SleeperClient:
         return self._get(f"league/{league_id}/users")
 
     def matchups(self, league_id, week):
-        return self._get(f"league/{league_id}/matchups/{week}")
+        """The week's lineups and scores. When the commissioner has overridden a team's score, "points" is the official
+        (overridden) one, as in Sleeper's standings, and "adjustment" is how far that is from what the lineup scored."""
+        out = self._get(f"league/{league_id}/matchups/{week}")
+        for m in out or []:
+            if m.get("custom_points") is not None:
+                official = round(m["custom_points"], 2)
+                m["adjustment"] = round(official - (m.get("points") or 0.0), 2)
+                m["points"] = official
+        return out
 
     def winners_bracket(self, league_id):
         return self._get(f"league/{league_id}/winners_bracket")

@@ -8,7 +8,7 @@ import re
 import statistics as st
 
 import winprob
-from dashboard.stats import _optimal, perfect_lineup
+from dashboard.stats import _best_lineup, _optimal, perfect_lineup
 
 POSITIONS = ["QB", "RB", "WR", "TE", "K", "DEF"]
 
@@ -170,7 +170,7 @@ def awards(lg, w, wp=None):
     out["unluckiest"] = (lg.team[ul[1]], sc[ul[1]], f"lost anyway, to {lg.team[ul[0]]} ({sc[ul[0]]:.2f})")
     eff = {}
     for m in ms:
-        opt, used = _optimal(lg, m.get("players_points") or {})
+        opt, used = _best_lineup(lg, m)
         eff[m["roster_id"]] = (sc[m["roster_id"]] / opt if opt else 1, opt - sc[m["roster_id"]], m, used)
     share = {r: 1.0 if e[1] < .05 else round(e[0], 4) for r, e in eff.items()}  # ties count, perfect lineups all share 100%
     top = max(share.values())
