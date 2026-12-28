@@ -241,7 +241,8 @@ def win_probability(league_id, week=None):
                            "game": game["name"] if game else None,
                            "kickoff": game["kickoff"] if game else None,
                            "pending": bool(game and game["state"] == "pre")})
-        sides.setdefault(m["matchup_id"], []).append({"roster_id": m["roster_id"], "team": teams[m["roster_id"]], "points": m["points"], "players": curves})
+        sides.setdefault(m["matchup_id"], []).append({"roster_id": m["roster_id"], "team": teams[m["roster_id"]], "points": m["points"],
+                                                       "adjustment": m.get("adjustment", 0.0), "players": curves})
 
     # Sample every play across the week, plus a pregame point
     times = sorted({t for tl in timelines.values() for t, _, _ in tl})
@@ -278,8 +279,8 @@ def win_probability(league_id, week=None):
         slim = [series[0]] + [s for prev, s in zip(series, series[1:]) if s[1:] != prev[1:]]
         result["matchups"].append({
             "matchup_id": mid,
-            "home": {"team": a["team"], "roster_id": a["roster_id"], "points": a["points"]},
-            "away": {"team": b["team"], "roster_id": b["roster_id"], "points": b["points"]},
+            "home": {"team": a["team"], "roster_id": a["roster_id"], "points": a["points"], "adjustment": a["adjustment"]},
+            "away": {"team": b["team"], "roster_id": b["roster_id"], "points": b["points"], "adjustment": b["adjustment"]},
             "pending": [  # starters whose games haven't kicked off
                 {"name": pl["name"], "pos": pl["pos"], "game": pl["game"], "kickoff": pl["kickoff"],
                  "proj": round(pl["proj"], 2), "side": side}

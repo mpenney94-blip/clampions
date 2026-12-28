@@ -913,8 +913,8 @@ def winprob_card(m):
     stat = (f'Peak: <span class="dot-a">{esc(h["team"])} {peak_a[1]:.0%}</span> · <span class="dot-b">{esc(a["team"])} {1 - peak_b[1]:.0%}</span>'
             if final else f'Live: {esc(h["team"])} {last[1]:.0%} to win')
     return (f'<div class="panel wp-card" data-pts="{esc(hover)}" data-w="{W}" data-a="{esc(h["team"])}" data-b="{esc(a["team"])}">'
-            f'<div class="score"><span class="dot-a">{esc(h["team"])} {last[2]:.2f}</span>'
-            f'<span class="dot-b" style="text-align:right">{last[3]:.2f} {esc(a["team"])}</span></div>'
+            f'<div class="score"><span class="dot-a">{esc(h["team"])} {last[2] + h.get("adjustment", 0):.2f}</span>'
+            f'<span class="dot-b" style="text-align:right">{last[3] + a.get("adjustment", 0):.2f} {esc(a["team"])}</span></div>'
             f'<div class="wp-plot">{"".join(s)}<div class="wp-tip" hidden></div></div>'
             f'<div class="muted" style="font-size:13px">{stat}</div></div>')
 
